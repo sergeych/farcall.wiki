@@ -39,15 +39,34 @@ If some error has happened, say, the command is not known, or threw an exception
 { serial: sn, 
   ref: command_serial_number, 
   error: { 
-    error_class: 'class_name', 
-    error_text: 'explanation' 
+    class: 'class_name', 
+    text: 'explanation' 
   } 
 }
 ```
 
-Note, that error packet can not have `result` key. `error_class` is a string that somehow descrive the class of the error, like exception class name. `error_text` is used to distimguish errors in the same class. You can pass more error fields, but these 2 are mandatory.
+Note, that error packet can not have `result` key. `error.class` is a string that somehow descrive the class of the error, like exception class name. `error.text` is used to distimguish errors in the same class. You can pass more error fields, but these 2 are mandatory.
 
 Farcall gem, for example, converts any exception rescued while executing remote commfnd into exception `Farcall::RemoteError` which holds text and class, and raises it on the calling side. If the command does not exist in the provider instance, Ruby raises exception that is conveyed the same way.
+
+Note that if the calling party does not need to wait for the command to execute and check the result, it can simply ignore return packets, but the callee should always issue it.
+
+## sample protocol
+
+Direction is coded with first column: '>' means that party 1 (p1) issues the packet, '<' that party 2 (p1) sends.
+
+```
+> { serial: 0, cmd: 'hello', args: ['world'], kwargs: {} }  # p1 calls hello('world')
+> { serial: 1, cmd: 'foo', args: [], kwargs: {bar: 'baz'} } # p1 calls foo(bar: 'baz')
+< { serial: 0, cmd: 'who', args:[], kwargs: {} }            # p2 calls who()
+> { serial: 2, ref: 0, result: 'friend' }                   # p1 answers who() -> 'friend'
+< { serial: 1, ref: 1 }                                     # p2 executed foo(bar: baz) first
+< { serial: 2, ref: 0, error: 
+     { class: 'AuthentincationRequired', 
+       text: 'I don not know you'
+     }
+  }                                                         # p2 answers to hello() with and error
+```
 
 Thats all. Easy, isn't it?
 
