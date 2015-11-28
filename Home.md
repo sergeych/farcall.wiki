@@ -35,14 +35,22 @@ If the command is successfully executed:
 
 If some error has happened, say, the command is not known, or threw an exception while executing, the packed should be:
 
-`{serial: sn, ref: command_serial_number, error: { error_class: 'class_name', error_text: 'explanation' } }`
+```
+{ serial: sn, 
+  ref: command_serial_number, 
+  error: { 
+    error_class: 'class_name', 
+    error_text: 'explanation' 
+  } 
+}
+```
 
 Note, that error packet can not have `result` key. `error_class` is a string that somehow descrive the class of the error, like exception class name. `error_text` is used to distimguish errors in the same class. You can pass more error fields, but these 2 are mandatory.
 
-Farcall gen for example convert any exception rescued while executing remote commends into exception `Farcall::RemoteError` which holds text and class, and raises it on the calling side.
+Farcall gem, for example, converts any exception rescued while executing remote commfnd into exception `Farcall::RemoteError` which holds text and class, and raises it on the calling side. If the command does not exist in the provider instance, Ruby raises exception that is conveyed the same way.
 
-Thats all.
+Thats all. Easy, isn't it?
 
-Easy, isn't it?
+## what next?
 
-Now you know how to write Farcry protocol for your favorite language and platform, why shouldn't you give yourself some fun of implementing it? We use this protocol in dozens places and feel happy with it ;)
+Now you know how to write Farcry protocol for your favorite language and platform, why shouldn't you give yourself some fun of implementing it? We use this protocol in dozens places and feel happy with it ;) Do it and send me a link - I'll add it to the page!
