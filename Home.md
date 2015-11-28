@@ -13,18 +13,36 @@ There are only two types of packets: one to issue remote call request, and anoth
 
 Is used to request execution of a named command on the remote party
 
-```
-{ serial: number, cmd: 'command_name', args: [], kwargs: {} }
-```
+`{ serial: sn, cmd: 'command_name', args: [], kwargs: {} }`
 
 Command name could be any string.
 
-Args is the the array of arguments, the only type that languages like C, Java and like supports. Kwargs are keyword arguments, which are happily used in Ruby, Python and other human languages. Farcall let grow both. It is recommended that in the machine languages which have no kwargs, pass it as the only or the last argument to method call.
+`args` is the the array of arguments, the only type that languages like C, Java and like supports. 
 
-To be continued...
+`kwargs` are keyword arguments, which are happily used in Ruby, Python and other human languages. Farcall let grow both. It is recommended that in the machine languages which have no kwargs, pass it as the only or the last argument to method call.
 
+Each command can use no args or any combination.
 
+## Return packet
 
+Is always issued by the remote party when it has received and performed command execution. Return packet has two variation: success and error, but each one must contain `ref` field that has the serial number of the corresponding command packet.
 
+If the command is successfully executed:
 
+`{serial: sn, ref: command_serial_number, result: any_object }`
+ 
+`result` can be any object that command returned: array, structure, string, float, whatever, or `null`. If you need no result, pass `result: null` or omit `result` field.
 
+If some error has happened, say, the command is not known, or threw an exception while executing, the packed should be:
+
+`{serial: sn, ref: command_serial_number, error: { error_class: 'class_name', error_text: 'explanation' } }`
+
+Note, that error packet can not have `result` key. `error_class` is a string that somehow descrive the class of the error, like exception class name. `error_text` is used to distimguish errors in the same class. You can pass more error fields, but these 2 are mandatory.
+
+Farcall gen for example convert any exception rescued while executing remote commends into exception `Farcall::RemoteError` which holds text and class, and raises it on the calling side.
+
+Thats all.
+
+Easy, isn't it?
+
+Now you know how to write Farcry protocol for your favorite language and platform, why shouldn't you give yourself some fun of implementing it? We use this protocol in dozens places and feel happy with it ;)
