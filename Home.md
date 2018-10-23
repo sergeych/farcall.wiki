@@ -72,4 +72,4 @@ Thats all. Easy, isn't it?
 
 ## what next?
 
-Now you know how to write Farcry protocol for your favorite language and platform, why shouldn't you give yourself some fun of implementing it? We use this protocol in dozens places and feel happy with it ;) Do it and send me a link - I'll add it to the page!
+Now you know how to write Farcall protocol for your favorite language and platform, why shouldn't you give yourself some fun of implementing it? We use this protocol in dozens places and feel happy with it ;) Do it and send me a link - I'll add it to the page!
